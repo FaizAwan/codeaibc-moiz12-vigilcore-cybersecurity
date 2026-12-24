@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>VigilCore — Cybersecurity &amp; Managed Defence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050a12; --bg2:#081120; --panel:#0a1626; --panel2:#0d1c31;
+  --ink:#e8f2fb; --muted:#8fa8bf; --line:rgba(94,200,255,.16);
+  --cyan:#2fd4ff; --cyan-dim:rgba(47,212,255,.12);
+  --green:#2fe6a8; --amber:#ffb02e; --red:#ff5d6c;
+  --rail:#04080f;
+  --shadow:0 24px 60px rgba(0,0,0,.5);
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#eef3f8; --bg2:#e2ebf4; --panel:#ffffff; --panel2:#f4f8fc;
+    --ink:#0a1a2c; --muted:#4d657d; --line:rgba(10,90,140,.18);
+    --cyan:#0077b6; --cyan-dim:rgba(0,119,182,.1);
+    --green:#0a9d6e; --amber:#c47b00; --red:#d92d3d;
+    --rail:#0a1a2c; --shadow:0 24px 50px rgba(10,40,70,.16);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  overflow-x:hidden;
+}
+::selection{background:var(--cyan);color:#04121f}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ---------- LEFT RAIL (desktop) ---------- */
+.rail{
+  position:fixed;inset:0 auto 0 0;width:232px;z-index:60;
+  background:var(--rail);color:#dcebf7;
+  display:flex;flex-direction:column;padding:26px 20px;
+  border-right:1px solid rgba(94,200,255,.18);
+}
+.logo{display:flex;align-items:center;gap:11px}
+.logo-mark{width:40px;height:40px;flex:none}
+.logo b{font-family:'Archivo',sans-serif;font-weight:900;font-size:1.12rem;letter-spacing:.04em;display:block;line-height:1}
+.logo span{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.32em;color:#2fd4ff}
+.rail nav{margin-top:44px;display:flex;flex-direction:column;gap:4px}
+.rail nav a{
+  display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:10px;
+  font-size:.92rem;font-weight:600;color:#9db8cf;min-height:44px;transition:.2s;
+}
+.rail nav a i{font-family:'JetBrains Mono',monospace;font-style:normal;font-size:.66rem;color:#2fd4ff;opacity:.75}
+.rail nav a:hover,.rail nav a.active{background:rgba(47,212,255,.1);color:#fff;transform:translateX(4px)}
+.rail-status{margin-top:auto;border:1px solid rgba(94,200,255,.22);border-radius:14px;padding:15px;background:rgba(47,212,255,.05)}
+.rail-status .dot{width:9px;height:9px;border-radius:50%;background:#2fe6a8;display:inline-block;box-shadow:0 0 0 0 rgba(47,230,168,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(47,230,168,0)}100%{box-shadow:0 0 0 0 rgba(47,230,168,0)}}
+.rail-status p{font-family:'JetBrains Mono',monospace;font-size:.68rem;line-height:1.7;color:#9db8cf;margin-top:8px}
+.rail-status b{color:#fff;font-size:.78rem;letter-spacing:.08em}
+.rail-cta{margin-top:16px;background:#2fd4ff;color:#04121f;border:0;border-radius:11px;font-weight:800;padding:14px;font-size:.92rem;transition:.2s}
+.rail-cta:hover{background:#7ce6ff;transform:translateY(-2px)}
+
+main{margin-left:232px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 34px}
+
+/* ---------- TOP STATUS BAR ---------- */
+.statusbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  padding:11px 34px;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.06em;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);color:var(--muted);
+}
+.statusbar .ok{color:var(--green);font-weight:700}
+.statusbar .spacer{flex:1}
+#clock{color:var(--ink);font-weight:700}
+
+/* ---------- HERO : SOC CONSOLE ---------- */
+.hero{position:relative;padding:64px 0 0;overflow:hidden}
+#net{position:absolute;inset:0;width:100%;height:100%;opacity:.85}
+.hero-grid-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(700px 420px at 82% 8%,var(--cyan-dim),transparent 65%),
+    linear-gradient(var(--line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:auto,56px 56px,56px 56px;
+  mask-image:linear-gradient(180deg,#000 55%,transparent 98%);
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 98%);
+  opacity:.5;
+}
+.hero-inner{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding-bottom:56px}
+.sys-line{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--cyan);letter-spacing:.14em;margin-bottom:20px}
+.sys-line::before{content:"▸ "}
+h1{
+  font-family:'Archivo',sans-serif;font-weight:900;line-height:.98;letter-spacing:-.015em;
+  font-size:clamp(2.6rem,5.2vw,4.4rem);text-transform:uppercase;
+}
+h1 .stroke{color:transparent;-webkit-text-stroke:2px var(--cyan)}
+h1 .hl{background:linear-gradient(92deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lede{margin:24px 0 30px;font-size:1.08rem;line-height:1.65;color:var(--muted);max-width:34rem}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;border-radius:12px;padding:15px 26px;
+  font-weight:800;font-size:.98rem;border:1px solid transparent;transition:.2s;min-height:52px;
+}
+.btn-primary{background:var(--cyan);color:#04121f}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 34px var(--cyan-dim)}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.hero-proof{display:flex;gap:34px;flex-wrap:wrap;margin-top:42px}
+.hero-proof div b{font-family:'Archivo',sans-serif;font-size:1.55rem;font-weight:800;display:block;white-space:nowrap}
+.hero-proof div b em{font-size:1.55rem}
+.hero-proof div b em{font-style:normal;color:var(--cyan)}
+.hero-proof div>span{font-family:'JetBrains Mono',monospace;font-size:.64rem;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+
+/* console window */
+.console{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  overflow:hidden;transform:rotate(1.2deg);transition:transform .5s cubic-bezier(.2,.8,.2,1);
+}
+.console:hover{transform:rotate(0)}
+.console-head{
+  display:flex;align-items:center;gap:8px;padding:13px 16px;background:var(--panel2);
+  border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);
+}
+.console-head .dots{display:flex;gap:6px;margin-right:8px}
+.console-head .dots i{width:11px;height:11px;border-radius:50%}
+.console-head .live{margin-left:auto;color:var(--red);font-weight:700;letter-spacing:.14em}
+.console-head .live::before{content:"● ";animation:blink 1.2s steps(1) infinite}
+@keyframes blink{50%{opacity:.15}}
+.console-body{padding:18px 18px 8px;font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.9;min-height:196px}
+.console-body .cmd{color:var(--cyan)}
+.console-body .good{color:var(--green)}
+.console-body .warn{color:var(--amber)}
+.console-body .dim{color:var(--muted)}
+.caret{display:inline-block;width:8px;height:15px;background:var(--cyan);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+.feed{border-top:1px dashed var(--line);padding:12px 18px 16px;font-family:'JetBrains Mono',monospace;font-size:.72rem}
+.feed h4{font-size:.64rem;letter-spacing:.22em;color:var(--muted);margin-bottom:9px;font-weight:500}
+.feed ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.feed li{display:flex;gap:10px;align-items:baseline;animation:feedIn .45s ease both}
+@keyframes feedIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+.feed .tag{flex:none;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:5px;letter-spacing:.08em}
+.tag-block{background:rgba(255,93,108,.16);color:var(--red)}
+.tag-ok{background:rgba(47,230,168,.14);color:var(--green)}
+.tag-scan{background:var(--cyan-dim);color:var(--cyan)}
+.feed .when{margin-left:auto;color:var(--muted);flex:none}
+
+/* ticker */
+.ticker{position:relative;border-block:1px solid var(--line);background:var(--bg2);overflow:hidden;padding:13px 0}
+.ticker-track{display:flex;gap:0;width:max-content;animation:tick 30s linear infinite;font-family:'JetBrains Mono',monospace;font-size:.76rem;letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker-track span{padding:0 26px}
+.ticker-track b{color:var(--cyan);font-weight:700}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ---------- SECTIONS ---------- */
+section{padding:88px 0}
+.sec-head{display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap;margin-bottom:44px}
+.sec-head .no{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:.8rem;border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.sec-head h2{font-family:'Archivo',sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(1.9rem,3.6vw,2.9rem);line-height:1.04;letter-spacing:-.01em}
+.sec-head p{color:var(--muted);max-width:26rem;line-height:1.6;margin-left:auto}
+
+/* services = expanding rows, NOT cards */
+.svc{border-top:1px solid var(--line)}
+.svc-row{border-bottom:1px solid var(--line)}
+.svc-btn{
+  width:100%;background:none;border:0;color:var(--ink);text-align:left;
+  display:grid;grid-template-columns:64px 1fr auto 44px;align-items:center;gap:18px;
+  padding:26px 10px;transition:.25s;
+}
+.svc-btn:hover{padding-left:22px}
+.svc-btn .idx{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:.85rem}
+.svc-btn h3{font-family:'Archivo',sans-serif;font-size:clamp(1.25rem,2.6vw,1.9rem);font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+.svc-btn .meta{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);letter-spacing:.12em;text-align:right}
+.svc-btn .plus{
+  width:40px;height:40px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;
+  font-size:1.25rem;color:var(--cyan);transition:.35s;justify-self:end;
+}
+.svc-row.open .plus{transform:rotate(45deg);background:var(--cyan);color:#04121f}
+.svc-panel{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.2,.8,.2,1)}
+.svc-panel-in{display:grid;grid-template-columns:64px 1fr 1fr;gap:18px;padding:4px 10px 34px}
+.svc-panel p{color:var(--muted);line-height:1.7}
+.svc-panel ul{list-style:none;display:flex;flex-direction:column;gap:9px;font-family:'JetBrains Mono',monospace;font-size:.8rem}
+.svc-panel li::before{content:"✓ ";color:var(--green);font-weight:700}
+
+/* scan lab */
+.scan-sec{background:var(--bg2);border-block:1px solid var(--line)}
+.scan-grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
+.radar-wrap{display:grid;place-items:center}
+.radar{
+  position:relative;width:min(340px,78vw);aspect-ratio:1;border-radius:50%;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(circle,transparent 24%,var(--line) 24.5%,transparent 25.5%),
+    radial-gradient(circle,transparent 49%,var(--line) 49.5%,transparent 50.5%),
+    radial-gradient(circle,transparent 74%,var(--line) 74.5%,transparent 75.5%),
+    var(--panel);
+  overflow:hidden;
+}
+.radar::before,.radar::after{content:"";position:absolute;background:var(--line)}
+.radar::before{left:50%;top:0;bottom:0;width:1px}
+.radar::after{top:50%;left:0;right:0;height:1px}
+.sweep{
+  position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(47,212,255,.45),transparent 70deg);
+  animation:sweep 4s linear infinite;
+}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.blip{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--red);animation:blip 2.4s ease infinite}
+.blip.g{background:var(--green)}
+@keyframes blip{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
+.radar-score{
+  position:absolute;inset:0;display:grid;place-items:center;text-align:center;z-index:2;
+}
+.radar-score b{font-family:'Archivo',sans-serif;font-size:3.4rem;font-weight:900;line-height:1}
+.radar-score span{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.24em;color:var(--muted)}
+.scan-form{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 8px}
+.scan-form input{
+  flex:1;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:15px 18px;color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:.92rem;min-height:52px;outline:none;
+}
+.scan-form input:focus{border-color:var(--cyan)}
+.scan-bar{height:8px;background:var(--panel);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:18px 0 6px}
+.scan-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:99px;transition:width .35s ease}
+.scan-steps{list-style:none;margin-top:16px;display:flex;flex-direction:column;gap:10px;font-family:'JetBrains Mono',monospace;font-size:.83rem;color:var(--muted)}
+.scan-steps li{opacity:.35;transition:.3s;display:flex;gap:11px}
+.scan-steps li.doing{opacity:1;color:var(--amber)}
+.scan-steps li.done{opacity:1;color:var(--ink)}
+.scan-steps li .st{width:20px;flex:none;text-align:center}
+.scan-note{font-size:.8rem;color:var(--muted);margin-top:16px;line-height:1.55}
+
+/* process timeline */
+.timeline{position:relative;margin-left:14px;padding-left:44px}
+.timeline::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--cyan),var(--green));opacity:.5}
+.tl-item{position:relative;padding:0 0 42px}
+.tl-item::before{
+  content:"";position:absolute;left:-44px;top:5px;width:16px;height:16px;border-radius:50%;
+  background:var(--bg);border:3px solid var(--cyan);
+}
+.tl-item .when{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.2em;color:var(--cyan)}
+.tl-item h3{font-family:'Archivo',sans-serif;font-size:1.35rem;font-weight:800;margin:7px 0 8px;text-transform:uppercase}
+.tl-item p{color:var(--muted);line-height:1.65;max-width:42rem}
+
+/* pricing rows */
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px;background:var(--panel);margin-bottom:30px}
+.toggle button{border:0;background:none;color:var(--muted);font-weight:700;padding:10px 24px;border-radius:99px;font-size:.92rem}
+.toggle button.on{background:var(--cyan);color:#04121f}
+.price-table{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel)}
+.price-row{
+  display:grid;grid-template-columns:1.2fr .8fr 1.6fr auto;gap:22px;align-items:center;
+  padding:28px 30px;border-bottom:1px solid var(--line);transition:.2s;
+}
+.price-row:last-child{border-bottom:0}
+.price-row:hover{background:var(--panel2)}
+.price-row.hot{background:var(--cyan-dim)}
+.price-row h3{font-family:'Archivo',sans-serif;font-size:1.3rem;font-weight:800;text-transform:uppercase}
+.price-row .for{color:var(--muted);font-size:.88rem;margin-top:4px}
+.price-row .amt{font-family:'Archivo',sans-serif;font-size:1.9rem;font-weight:900}
+.price-row .amt small{font-size:.78rem;color:var(--muted);font-family:'JetBrains Mono',monospace;font-weight:400}
+.price-row ul{list-style:none;display:flex;flex-wrap:wrap;gap:7px}
+.price-row li{font-family:'JetBrains Mono',monospace;font-size:.7rem;border:1px solid var(--line);border-radius:99px;padding:5px 11px;color:var(--muted)}
+.badge{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.16em;background:var(--cyan);color:#04121f;font-weight:700;border-radius:6px;padding:4px 9px;vertical-align:middle;margin-left:9px}
+.price-cta{background:none;border:1px solid var(--cyan);color:var(--cyan);border-radius:11px;font-weight:800;padding:13px 22px;transition:.2s;white-space:nowrap}
+.price-cta:hover{background:var(--cyan);color:#04121f}
+
+/* faq + contact split */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-btn{width:100%;background:none;border:0;color:var(--ink);text-align:left;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:20px 4px;font-weight:700;font-size:1rem}
+.faq-btn span:last-child{color:var(--cyan);font-size:1.3rem;transition:.3s;flex:none}
+.faq-item.open .faq-btn span:last-child{transform:rotate(45deg)}
+.faq-panel{max-height:0;overflow:hidden;transition:max-height .45s ease}
+.faq-panel p{color:var(--muted);line-height:1.65;padding:0 4px 22px}
+.contact-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:32px;box-shadow:var(--shadow)}
+.contact-card h3{font-family:'Archivo',sans-serif;font-size:1.5rem;font-weight:900;text-transform:uppercase;margin-bottom:6px}
+.contact-card>p{color:var(--muted);line-height:1.6;margin-bottom:22px;font-size:.95rem}
+.field{margin-bottom:15px}
+.field label{display:block;font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.18em;color:var(--muted);margin-bottom:7px;text-transform:uppercase}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:11px;color:var(--ink);
+  padding:14px 16px;font-family:inherit;font-size:.96rem;min-height:50px;outline:none;
+}
+.field textarea{min-height:96px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cyan)}
+.form-msg{font-family:'JetBrains Mono',monospace;font-size:.8rem;margin-top:14px;line-height:1.6;display:none}
+.form-msg.show{display:block}
+.form-msg.ok{color:var(--green)}
+.form-msg.err{color:var(--red)}
+
+footer{border-top:1px solid var(--line);padding:44px 0 54px;background:var(--bg2)}
+.foot{display:flex;gap:30px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.foot p{color:var(--muted);font-size:.88rem;line-height:1.6}
+.foot .mono{font-size:.72rem;color:var(--muted)}
+
+/* reveal */
+.rv{opacity:1;transform:none}
+.rv.in{animation:riseIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes riseIn{from{transform:translateY(22px)}to{transform:none}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .rv{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+
+/* ---------- MOBILE : rail becomes top bar ---------- */
+@media (max-width:960px){
+  .rail{
+    inset:0 0 auto 0;width:auto;flex-direction:row;align-items:center;gap:14px;
+    padding:12px 16px;border-right:0;border-bottom:1px solid rgba(94,200,255,.18);
+  }
+  .rail nav{margin:0 0 0 auto;flex-direction:row;gap:2px}
+  .rail nav a{padding:10px 11px;font-size:.85rem}
+  .rail nav a i{display:none}
+  .rail-status,.rail-cta{display:none}
+  main{margin-left:0;padding-top:74px}
+  .hero-inner,.scan-grid,.split{grid-template-columns:1fr}
+  .console{transform:none}
+  .wrap{padding:0 20px}
+  .statusbar{padding:10px 20px;top:74px}
+  section{padding:62px 0}
+  .sec-head p{margin-left:0}
+  .svc-btn{grid-template-columns:1fr 44px;gap:8px}
+  .svc-btn .idx,.svc-btn .meta{display:none}
+  .svc-panel-in{grid-template-columns:1fr}
+  .price-row{grid-template-columns:1fr;gap:14px;padding:24px 22px}
+  .price-cta{width:100%}
+}
+@media (max-width:560px){
+  .rail nav a:nth-child(3),.rail nav a:nth-child(4){display:none}
+  .hero{padding-top:38px}
+  .hero-proof{gap:22px}
+  .statusbar .hide-s{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- LEFT RAIL -->
+<aside class="rail">
+  <a class="logo" href="#top" aria-label="VigilCore home">
+    <svg class="logo-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M24 3 42 10v13c0 11-7.6 18.6-18 22C13.6 41.6 6 34 6 23V10L24 3Z" stroke="#2fd4ff" stroke-width="3" fill="rgba(47,212,255,.1)"/>
+      <path d="M16 24.5 21.5 30 32 18" stroke="#2fe6a8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span><b>VIGILCORE</b><span>CYBER DEFENCE</span></span>
+  </a>
+  <nav id="railNav">
+    <a href="#services"><i>01</i>Services</a>
+    <a href="#scan"><i>02</i>Scan Lab</a>
+    <a href="#process"><i>03</i>Process</a>
+    <a href="#pricing"><i>04</i>Pricing</a>
+    <a href="#contact"><i>05</i>Contact</a>
+  </nav>
+  <div class="rail-status">
+    <span class="dot"></span> <b>ALL SYSTEMS GUARDED</b>
+    <p>SOC status: <span style="color:#2fe6a8">OPERATIONAL</span><br>Analysts on shift: 14<br>Avg. response: 4 min</p>
+  </div>
+  <button class="rail-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get a free audit →</button>
+</aside>
+
+<main id="top">
+  <!-- STATUS BAR -->
+  <div class="statusbar">
+    <span><span class="ok">●</span> THREAT LEVEL: <b style="color:var(--amber)">ELEVATED</b></span>
+    <span class="hide-s">ENDPOINTS MONITORED: <b id="epCount">48,213</b></span>
+    <span class="hide-s">BLOCKED TODAY: <b id="blockedCount">1,284</b></span>
+    <span class="spacer"></span>
+    <span id="clock">--:--:--</span>
+  </div>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-grid-bg"></div>
+    <canvas id="net" aria-hidden="true"></canvas>
+    <div class="wrap hero-inner">
+      <div>
+        <p class="sys-line">MANAGED SECURITY · 24/7 SOC · EST. 2016</p>
+        <h1>We stop <span class="stroke">breaches</span> before they <span class="hl">happen.</span></h1>
+        <p class="lede">VigilCore watches your network around the clock — hunting threats, patching weak spots and responding in minutes, so an attack never becomes a headline.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#scan">Run a free scan →</a>
+          <a class="btn btn-ghost" href="#services">Explore services</a>
+        </div>
+        <div class="hero-proof">
+          <div><b><span data-count="620">0</span><em>+</em></b><span>Clients protected</span></div>
+          <div><b><span data-count="99">0</span><em>.98%</em></b><span>Threats contained</span></div>
+          <div><b><span data-count="4">0</span><em> min</em></b><span>Avg. response</span></div>
+        </div>
+      </div>
+
+      <!-- LIVE CONSOLE -->
+      <div class="console" aria-label="Live security operations console demo">
+        <div class="console-head">
+          <span class="dots"><i style="background:#ff5d6c"></i><i style="background:#ffb02e"></i><i style="background:#2fe6a8"></i></span>
+          vigilcore@soc: ~/defence
+          <span class="live">LIVE</span>
+        </div>
+        <div class="console-body" id="term"></div>
+        <div class="feed">
+          <h4>THREAT FEED — DEMO STREAM</h4>
+          <ul id="feedList"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+  </header>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="no">01 / SERVICES</span>
+        <h2>Defence,<br>layer by layer</h2>
+        <p>Tap any service to open it. Every engagement starts with a free exposure audit — no sales pressure, just findings.</p>
+      </div>
+      <div class="svc" id="svcList"></div>
+    </div>
+  </section>
+
+  <!-- SCAN LAB -->
+  <section class="scan-sec" id="scan">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="no">02 / SCAN LAB</span>
+        <h2>Check your<br>exposure</h2>
+        <p>Try the demo scanner. Enter any domain and watch the same checks our analysts run on day one.</p>
+      </div>
+      <div class="scan-grid">
+        <div class="radar-wrap rv">
+          <div class="radar" aria-hidden="true">
+            <div class="sweep"></div>
+            <span class="blip" style="top:26%;left:68%"></span>
+            <span class="blip g" style="top:64%;left:30%;animation-delay:.8s"></span>
+            <span class="blip" style="top:76%;left:72%;animation-delay:1.5s"></span>
+            <span class="blip g" style="top:36%;left:22%;animation-delay:.4s"></span>
+            <div class="radar-score"><div><b id="scoreNum">—</b><br><span>SECURITY SCORE</span></div></div>
+          </div>
+        </div>
+        <div class="rv">
+          <form class="scan-form" id="scanForm">
+            <input id="scanInput" type="text" placeholder="yourcompany.com" aria-label="Domain to scan" autocomplete="off">
+            <button class="btn btn-primary" type="submit" id="scanBtn">Start scan</button>
+          </form>
+          <div class="scan-bar"><i id="scanBar"></i></div>
+          <ul class="scan-steps" id="scanSteps"></ul>
+          <p class="scan-note">Demo only — this runs in your browser and never touches the domain you type. A real VigilCore audit checks 140+ controls with a human analyst reviewing every finding.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="no">03 / PROCESS</span>
+        <h2>From exposed<br>to guarded</h2>
+        <p>Most clients are fully monitored within two weeks. Here is exactly how it happens.</p>
+      </div>
+      <div class="timeline">
+        <div class="tl-item rv"><span class="when">DAYS 1–3 · DISCOVER</span><h3>Exposure audit</h3><p>We map every device, account and open door across your network, cloud and email — then rank findings by real-world risk, not scanner noise.</p></div>
+        <div class="tl-item rv"><span class="when">DAYS 4–7 · HARDEN</span><h3>Close the gaps</h3><p>Patching, MFA rollout, firewall rules and backup verification. Critical holes are closed first, with zero downtime for your team.</p></div>
+        <div class="tl-item rv"><span class="when">WEEK 2 · DEPLOY</span><h3>Sensors go live</h3><p>Lightweight agents on every endpoint stream signals to our Security Operations Centre, where analysts — not just algorithms — watch them 24/7.</p></div>
+        <div class="tl-item rv"><span class="when">ONGOING · DEFEND</span><h3>Respond in minutes</h3><p>When something looks wrong, we isolate the device, kill the session and call you with a plain-English summary. Average first response: 4 minutes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="no">04 / PRICING</span>
+        <h2>Simple,<br>per-seat pricing</h2>
+        <p>No surprise invoices. Every plan includes the 24/7 SOC and unlimited incident response.</p>
+      </div>
+      <div class="toggle" role="group" aria-label="Billing period">
+        <button id="billMonthly" class="on" type="button">Monthly</button>
+        <button id="billYearly" type="button">Yearly −20%</button>
+      </div>
+      <div class="price-table" id="priceTable"></div>
+    </div>
+  </section>
+
+  <!-- FAQ + CONTACT -->
+  <section id="contact" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="no">05 / CONTACT</span>
+        <h2>Talk to<br>an analyst</h2>
+        <p>Questions first? The answers we give most often are on the left. Ready when you are.</p>
+      </div>
+      <div class="split">
+        <div id="faqList" class="rv"></div>
+        <form class="contact-card rv" id="contactForm" novalidate>
+          <h3>Request a free audit</h3>
+          <p>Tell us where to reach you. An analyst replies within one business day with next steps.</p>
+          <div class="field"><label for="cfName">Your name</label><input id="cfName" type="text" placeholder="e.g. Ahmed Khan" autocomplete="name"></div>
+          <div class="field"><label for="cfEmail">Work email</label><input id="cfEmail" type="email" placeholder="you@company.com" autocomplete="email"></div>
+          <div class="field"><label for="cfSize">Company size</label>
+            <select id="cfSize">
+              <option>1–10 people</option><option>11–50 people</option>
+              <option>51–200 people</option><option>200+ people</option>
+            </select>
+          </div>
+          <div class="field"><label for="cfMsg">What worries you most?</label><textarea id="cfMsg" placeholder="Ransomware, phishing, compliance…"></textarea></div>
+          <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Send request →</button>
+          <p class="form-msg" id="formMsg" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap foot">
+      <div>
+        <p><b style="color:var(--ink)">VIGILCORE</b> — Managed cybersecurity &amp; 24/7 SOC</p>
+        <p>Security Operations Centre · Response line: +92 300 000 0000 · hello@vigilcore.example</p>
+      </div>
+      <p class="mono">© 2026 VIGILCORE · SOC 2 TYPE II · ISO 27001</p>
+    </div>
+  </footer>
+</main>
+
+<script>
+/* ============ DATA ============ */
+var SERVICES=[
+ {t:'Managed Detection & Response',m:'24/7 SOC',d:'Human analysts watch your endpoints, email and cloud around the clock. When a threat slips past automation, a person is already on it — isolating devices and revoking sessions before damage spreads.',pts:['24/7 analyst monitoring','4-minute avg. response','Unlimited incident response','Monthly threat briefing']},
+ {t:'Penetration Testing',m:'RED TEAM',d:'Our ethical hackers attack your systems the way real criminals would — phishing, web apps, Wi-Fi, the lot — then show you exactly how they got in and how to lock it down.',pts:['Web & network testing','Phishing simulation','Plain-English report','Free re-test after fixes']},
+ {t:'Cloud Security',m:'AWS · AZURE · GCP',d:'Misconfigured cloud storage is the number one cause of modern breaches. We continuously audit your cloud, fix exposed buckets and enforce least-privilege access.',pts:['Continuous config audit','Identity & access review','Exposed-storage alerts','Cost & risk dashboard']},
+ {t:'Email & Phishing Defence',m:'ANTI-PHISH',d:'Nine out of ten breaches start with one convincing email. We filter impersonation attempts, banner external mail and train your team with realistic simulations.',pts:['Impersonation filtering','DMARC / SPF / DKIM setup','Staff simulations','One-click report button']},
+ {t:'Compliance & Audits',m:'ISO · SOC 2 · GDPR',d:'Win bigger clients by proving your security. We prepare evidence, write policies and walk beside you through ISO 27001, SOC 2 and GDPR assessments.',pts:['Gap assessment','Policy library','Evidence automation','Auditor liaison']}
+];
+var PLANS=[
+ {n:'Sentinel',f:'For small teams getting serious',m:19,feats:['Endpoint protection','Email filtering','Monthly report','Business-hours support']},
+ {n:'Guardian',f:'Our most popular full defence',m:39,hot:true,feats:['Everything in Sentinel','24/7 SOC monitoring','Incident response','Phishing training','Cloud audit']},
+ {n:'Fortress',f:'For regulated & high-risk orgs',m:79,feats:['Everything in Guardian','Dedicated analyst','Quarterly pen test','Compliance support','1-hour SLA']}
+];
+var FAQS=[
+ {q:'We are small. Are we really a target?',a:'Yes — over half of ransomware victims have fewer than 100 staff, precisely because attackers expect weaker defences. Sentinel was built for teams your size.'},
+ {q:'Will this slow our computers down?',a:'No. Our agent uses under 1% CPU on a typical laptop and updates silently. Most staff never notice it is there.'},
+ {q:'What happens when you find a threat at 3am?',a:'The on-shift analyst isolates the device, revokes compromised sessions and calls your nominated contact. You wake up to a contained incident and a clear summary — not a ransom note.'},
+ {q:'Can we cancel anytime?',a:'Monthly plans cancel with 30 days notice and no exit fees. Yearly plans can pause if your headcount drops. Your data exports with you either way.'}
+];
+var FEED_POOL=[
+ ['BLOCK','Ransomware signature quarantined · WS-114'],
+ ['BLOCK','Credential-stuffing burst denied · VPN gateway'],
+ ['OK','Backup integrity verified · 212 snapshots'],
+ ['SCAN','New device fingerprinted · Finance VLAN'],
+ ['BLOCK','Phishing domain sinkholed · 38 mailboxes'],
+ ['OK','Patch wave complete · 96% fleet current'],
+ ['SCAN','Impossible-travel login reviewed · cleared'],
+ ['BLOCK','Malicious macro stripped · invoice.docm']
+];
+var TERM_LINES=[
+ ['cmd','$ vigilcore watch --all-clients'],
+ ['dim','[soc] 48,213 endpoints streaming…'],
+ ['good','[ok]  threat intel synced · 1.2M indicators'],
+ ['warn','[!!]  suspicious login · Karachi → Frankfurt'],
+ ['good','[ok]  session revoked · MFA re-challenge sent'],
+ ['dim','[soc] hunting: lateral movement patterns…'],
+ ['good','[ok]  0 active intrusions · all clients clear']
+];
+
+/* ============ CLOCK + STATUS ============ */
+function tickClock(){
+  var d=new Date();
+  document.getElementById('clock').textContent=
+    d.toLocaleTimeString('en-GB')+' PKT';
+}
+tickClock();setInterval(tickClock,1000);
+var blocked=1284;
+setInterval(function(){
+  blocked+=Math.floor(Math.random()*3);
+  document.getElementById('blockedCount').textContent=blocked.toLocaleString();
+},4200);
+
+/* ============ NETWORK CANVAS ============ */
+(function(){
+  var cv=document.getElementById('net'),ctx=cv.getContext('2d'),W,H,nodes=[],mouse={x:-999,y:-999};
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function resize(){
+    W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight;
+    var n=Math.min(85,Math.floor(W*H/16000));
+    nodes=[];
+    for(var i=0;i<n;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,r:Math.random()*1.8+1});
+  }
+  function step(){
+    ctx.clearRect(0,0,W,H);
+    var i,j,a,b,dx,dy,d;
+    for(i=0;i<nodes.length;i++){a=nodes[i];
+      a.x+=a.vx;a.y+=a.vy;
+      if(a.x<0||a.x>W)a.vx*=-1;
+      if(a.y<0||a.y>H)a.vy*=-1;
+      dx=a.x-mouse.x;dy=a.y-mouse.y;d=Math.sqrt(dx*dx+dy*dy);
+      if(d<130&&d>0){a.x+=dx/d*1.1;a.y+=dy/d*1.1;}
+    }
+    for(i=0;i<nodes.length;i++)for(j=i+1;j<nodes.length;j++){
+      a=nodes[i];b=nodes[j];dx=a.x-b.x;dy=a.y-b.y;d=dx*dx+dy*dy;
+      if(d<15000){
+        ctx.strokeStyle='rgba(47,212,255,'+(0.28*(1-d/15000))+')';
+        ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      }
+    }
+    for(i=0;i<nodes.length;i++){a=nodes[i];
+      ctx.fillStyle='rgba(47,212,255,.9)';
+      ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,6.283);ctx.fill();
+    }
+    if(!reduced)requestAnimationFrame(step);
+  }
+  cv.parentElement.addEventListener('pointermove',function(e){
+    var r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;
+  });
+  cv.parentElement.addEventListener('pointerleave',function(){mouse.x=-999;mouse.y=-999;});
+  window.addEventListener('resize',resize);
+  resize();step();
+})();
+
+/* ============ TERMINAL TYPING ============ */
+(function(){
+  var el=document.getElementById('term'),li=0;
+  function typeLine(){
+    if(li>=TERM_LINES.length){
+      el.innerHTML+='<div><span class="cmd">$</span> <span class="caret"></span></div>';
+      setTimeout(function(){el.innerHTML='';li=0;typeLine();},5200);
+      return;
+    }
+    var cls=TERM_LINES[li][0],text=TERM_LINES[li][1],ci=0;
+    var div=document.createElement('div');div.className=cls;el.appendChild(div);
+    var iv=setInterval(function(){
+      div.textContent=text.slice(0,++ci);
+      if(ci>=text.length){clearInterval(iv);li++;setTimeout(typeLine,cls==='cmd'?420:260);}
+    },cls==='cmd'?42:9);
+  }
+  typeLine();
+})();
+
+/* ============ THREAT FEED ============ */
+(function(){
+  var list=document.getElementById('feedList'),idx=0;
+  function add(){
+    var item=FEED_POOL[idx%FEED_POOL.length];idx++;
+    var li=document.createElement('li');
+    var tagCls=item[0]==='BLOCK'?'tag-block':item[0]==='OK'?'tag-ok':'tag-scan';
+    li.innerHTML='<span class="tag '+tagCls+'">'+item[0]+'</span><span>'+item[1]+'</span><span class="when">now</span>';
+    list.querySelectorAll('.when').forEach(function(w,i){w.textContent=(i+1)*7+'s ago';});
+    list.prepend(li);
+    while(list.children.length>4)list.removeChild(list.lastChild);
+  }
+  add();add();add();
+  setInterval(add,3400);
+})();
+
+/* ============ TICKER ============ */
+(function(){
+  var items=['RANSOMWARE BLOCKED <b>1,284</b> TODAY','AVG RESPONSE <b>4 MIN</b>','ENDPOINTS GUARDED <b>48,213</b>','UPTIME <b>99.99%</b>','ANALYSTS ON SHIFT <b>14</b>','PHISHING NEUTRALISED <b>9,412</b> THIS WEEK'];
+  var half=items.map(function(s){return '<span>'+s+'</span><span style="color:var(--cyan)">◆</span>';}).join('');
+  document.getElementById('tickerTrack').innerHTML=half+half;
+})();
+
+/* ============ SERVICES ACCORDION ============ */
+(function(){
+  var wrap=document.getElementById('svcList');
+  SERVICES.forEach(function(s,i){
+    var row=document.createElement('div');row.className='svc-row rv';
+    row.innerHTML=
+      '<button class="svc-btn" type="button" aria-expanded="false">'+
+        '<span class="idx">/0'+(i+1)+'</span><h3>'+s.t+'</h3>'+
+        '<span class="meta">'+s.m+'</span><span class="plus">+</span></button>'+
+      '<div class="svc-panel"><div class="svc-panel-in"><span></span><p>'+s.d+'</p><ul>'+
+        s.pts.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul></div></div>';
+    wrap.appendChild(row);
+    var btn=row.querySelector('.svc-btn'),panel=row.querySelector('.svc-panel');
+    btn.addEventListener('click',function(){
+      var open=row.classList.contains('open');
+      wrap.querySelectorAll('.svc-row.open').forEach(function(r){
+        r.classList.remove('open');
+        r.querySelector('.svc-panel').style.maxHeight='0';
+        r.querySelector('.svc-btn').setAttribute('aria-expanded','false');
+      });
+      if(!open){
+        row.classList.add('open');
+        panel.style.maxHeight=panel.scrollHeight+'px';
+        btn.setAttribute('aria-expanded','true');
+      }
+    });
+  });
+  /* open first by default */
+  var first=wrap.querySelector('.svc-btn');if(first)first.click();
+})();
+
+/* ============ SCAN LAB ============ */
+(function(){
+  var steps=['Resolving DNS & TLS certificate','Checking exposed ports & services','Auditing email authentication (SPF/DKIM/DMARC)','Scanning for known vulnerabilities','Reviewing password & MFA posture','Compiling risk report'];
+  var list=document.getElementById('scanSteps');
+  function renderSteps(){
+    list.innerHTML=steps.map(function(s){return '<li><span class="st">○</span>'+s+'</li>';}).join('');
+  }
+  renderSteps();
+  var running=false;
+  document.getElementById('scanForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    if(running)return;
+    var domain=document.getElementById('scanInput').value.trim()||'yourcompany.com';
+    running=true;
+    var btn=document.getElementById('scanBtn'),bar=document.getElementById('scanBar'),score=document.getElementById('scoreNum');
+    btn.textContent='Scanning…';btn.disabled=true;score.textContent='…';renderSteps();
+    var items=list.children,i=0;
+    function next(){
+      if(i>0){items[i-1].className='done';items[i-1].querySelector('.st').textContent='✓';}
+      if(i>=steps.length){
+        bar.style.width='100%';
+        var hash=0;for(var k=0;k<domain.length;k++)hash=(hash*31+domain.charCodeAt(k))%997;
+        var final=58+(hash%38);
+        var cur=0,iv=setInterval(function(){
+          cur+=2;if(cur>=final){cur=final;clearInterval(iv);}
+          score.textContent=cur;
+        },28);
+        btn.textContent='Scan again';btn.disabled=false;running=false;
+        return;
+      }
+      items[i].className='doing';items[i].querySelector('.st').textContent='◌';
+      bar.style.width=Math.round(((i+1)/steps.length)*100)+'%';
+      i++;setTimeout(next,620+Math.random()*420);
+    }
+    next();
+  });
+})();
+
+/* ============ PRICING ============ */
+(function(){
+  var yearly=false,table=document.getElementById('priceTable');
+  function render(){
+    table.innerHTML=PLANS.map(function(p){
+      var amt=yearly?Math.round(p.m*0.8):p.m;
+      return '<div class="price-row'+(p.hot?' hot':'')+'">'+
+        '<div><h3>'+p.n+(p.hot?'<span class="badge">POPULAR</span>':'')+'</h3><p class="for">'+p.f+'</p></div>'+
+        '<div class="amt">$'+amt+'<small> / seat / mo'+(yearly?' · billed yearly':'')+'</small></div>'+
+        '<ul>'+p.feats.map(function(f){return '<li>'+f+'</li>';}).join('')+'</ul>'+
+        '<button class="price-cta" type="button" data-plan="'+p.n+'">Start with '+p.n+'</button></div>';
+    }).join('');
+    table.querySelectorAll('.price-cta').forEach(function(b){
+      b.addEventListener('click',function(){
+        var msg=document.getElementById('cfMsg');
+        msg.value='I am interested in the '+b.getAttribute('data-plan')+' plan ('+(yearly?'yearly':'monthly')+' billing).';
+        document.getElementById('contact').scrollIntoView({behavior:'smooth'});
+        setTimeout(function(){document.getElementById('cfName').focus();},650);
+      });
+    });
+  }
+  var bm=document.getElementById('billMonthly'),by=document.getElementById('billYearly');
+  bm.addEventListener('click',function(){yearly=false;bm.classList.add('on');by.classList.remove('on');render();});
+  by.addEventListener('click',function(){yearly=true;by.classList.add('on');bm.classList.remove('on');render();});
+  render();
+})();
+
+/* ============ FAQ ============ */
+(function(){
+  var wrap=document.getElementById('faqList');
+  FAQS.forEach(function(f){
+    var item=document.createElement('div');item.className='faq-item';
+    item.innerHTML='<button class="faq-btn" type="button" aria-expanded="false"><span>'+f.q+'</span><span>+</span></button>'+
+      '<div class="faq-panel"><p>'+f.a+'</p></div>';
+    wrap.appendChild(item);
+    var btn=item.querySelector('.faq-btn'),panel=item.querySelector('.faq-panel');
+    btn.addEventListener('click',function(){
+      var open=item.classList.contains('open');
+      wrap.querySelectorAll('.faq-item.open').forEach(function(r){
+        r.classList.remove('open');r.querySelector('.faq-panel').style.maxHeight='0';
+        r.querySelector('.faq-btn').setAttribute('aria-expanded','false');
+      });
+      if(!open){item.classList.add('open');panel.style.maxHeight=panel.scrollHeight+'px';btn.setAttribute('aria-expanded','true');}
+    });
+  });
+})();
+
+/* ============ CONTACT FORM ============ */
+document.getElementById('contactForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=document.getElementById('cfName').value.trim();
+  var email=document.getElementById('cfEmail').value.trim();
+  var size=document.getElementById('cfSize').value;
+  var msg=document.getElementById('cfMsg').value.trim();
+  var out=document.getElementById('formMsg');
+  if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+    out.className='form-msg show err';
+    out.textContent='[error] Please add your name and a valid work email.';
+    return;
+  }
+  var subject=encodeURIComponent('Free security audit request — '+name);
+  var body=encodeURIComponent('Name: '+name+'\nEmail: '+email+'\nCompany size: '+size+'\n\nMain concern:\n'+(msg||'—'));
+  out.className='form-msg show ok';
+  out.innerHTML='[ok] Request ready, '+name.split(' ')[0]+'. <a style="text-decoration:underline;font-weight:700" href="mailto:hello@vigilcore.example?subject='+subject+'&body='+body+'">Tap here to send it from your email app →</a>';
+});
+
+/* ============ COUNTERS + REVEAL + NAV SPY ============ */
+(function(){
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting)return;
+      en.target.classList.add('in');
+      en.target.querySelectorAll('[data-count]').forEach(function(el){
+        if(el.dataset.done)return;el.dataset.done='1';
+        var target=+el.getAttribute('data-count'),cur=0;
+        var iv=setInterval(function(){
+          cur+=Math.ceil(target/40);if(cur>=target){cur=target;clearInterval(iv);}
+          el.textContent=cur;
+        },30);
+      });
+      io.unobserve(en.target);
+    });
+  },{threshold:.15});
+  document.querySelectorAll('.rv,.hero-proof').forEach(function(el){io.observe(el);});
+
+  var links=document.querySelectorAll('#railNav a');
+  var spy=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id);});
+      }
+    });
+  },{rootMargin:'-40% 0px -55% 0px'});
+  ['services','scan','process','pricing','contact'].forEach(function(id){
+    var s=document.getElementById(id);if(s)spy.observe(s);
+  });
+})();
+</script>
+</body>
+</html>

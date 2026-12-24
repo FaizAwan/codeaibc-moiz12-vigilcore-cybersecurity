@@ -1,2 +1,5 @@
-# codeaibc-moiz12-vigilcore-cybersecurity
-VigilCore Cybersecurity by Moiz Ur Rehman
+# VigilCore Cybersecurity
+
+Built by **Moiz Ur Rehman** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/moiz12/vigilcore-cybersecurity/
